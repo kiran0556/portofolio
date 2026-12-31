@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #f8f5ee;
+    color: #17283f;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(242, 107, 56, 0.22);
+    color: #17283f;
+  }
+
+  :focus-visible {
+    outline: 2px solid #f26b38;
+    outline-offset: 3px;
+  }
+}
+
+/* Subtle architectural dot grid for Cream canvas */
+.bg-cream-grid {
+  background-color: #f8f5ee;
+  background-image: radial-gradient(rgba(23, 40, 63, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle architectural lines for Deep Navy sections */
+.bg-navy-architectural {
+  background-color: #17283f;
+  background-image:
+    linear-gradient(rgba(248, 245, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(248, 245, 238, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* 3D Flip Card Utilities for Home Profile Card */
+.flip-perspective {
+  perspective: 1200px;
+}
+
+.flip-inner {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flip-perspective:hover .flip-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+/* Typewriter Cursor Blink */
+@keyframes kk-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.typewriter-caret {
+  animation: kk-blink 0.9s steps(1, end) infinite;
+}
+
+/* Hide scrollbar on horizontal mobile tab strips while keeping scroll functional */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Refined scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #efeae0;
+}
+::-webkit-scrollbar-thumb {
+  background: #17283f;
+  border-radius: 9999px;
+  border: 2px solid #efeae0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #f26b38;
+}
+
+/* Clean print stylesheet for Resume modal */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-resume,
+  .printable-resume * {
+    visibility: visible;
+  }
+  .printable-resume {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #17283f !important;
+    padding: 24px !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
