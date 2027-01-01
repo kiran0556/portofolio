@@ -4,6 +4,7 @@ import { ArrowUpRight, Mail } from 'lucide-react';
 import { EASE_EDITORIAL } from './MotionPrimitives';
 import HomeBackground from './home/HomeBackground';
 import ProfileFlipCard from './home/ProfileFlipCard';
+import ProfileCardBackdrop from './home/ProfileCardBackdrop';
 
 const ROLE_ITEMS = [
   {
@@ -214,9 +215,12 @@ export default function Hero({ onNavigate }) {
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.56, delay: 0.1, ease: EASE_EDITORIAL }}
-            className="lg:col-span-5"
+            className="lg:col-span-5 relative flex items-center justify-center py-6 sm:py-8"
           >
-            <ProfileFlipCard />
+            <ProfileCardBackdrop />
+            <div className="relative z-10 w-full">
+              <ProfileFlipCard />
+            </div>
           </motion.div>
         </div>
       </div>

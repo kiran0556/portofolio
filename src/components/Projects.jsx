@@ -4,6 +4,7 @@ import { PROJECTS } from '../data/portfolioData';
 import { EASE_EDITORIAL, SectionHeader } from './MotionPrimitives';
 import ProjectCard from './projects/ProjectCard';
 import ProjectDetails from './projects/ProjectDetails';
+import DevBackgroundEffects from './projects/DevBackgroundEffects';
 
 export default function Projects({ onPreviewProject }) {
   const [selectedId, setSelectedId] = useState(null);
@@ -30,8 +31,9 @@ export default function Projects({ onPreviewProject }) {
   return (
     <section
       id="projects"
-      className="relative flex-1 w-full pt-4 sm:pt-5 pb-8 bg-transparent overflow-x-hidden"
+      className="relative flex-1 w-full pt-4 sm:pt-5 pb-10 bg-cream/60 overflow-hidden"
     >
+      <DevBackgroundEffects />
       <div className="relative z-10 w-full max-w-6xl mx-auto px-5 sm:px-8">
         <div className="mb-4">
           <SectionHeader

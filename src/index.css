@@ -91,6 +91,67 @@
   scrollbar-width: none;
 }
 
+/* Smooth GPU-accelerated aurora / gradient / shimmer animations for About page */
+@keyframes kk-aurora-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.about-aurora-text-bg {
+  background: linear-gradient(
+    -45deg,
+    #132238,
+    #1d3b66,
+    #0f6b75,
+    #4c3fb8,
+    #b5452e,
+    #132238
+  );
+  background-size: 320% 320%;
+  animation: kk-aurora-shift 11s ease-in-out infinite;
+}
+
+@keyframes kk-border-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.quote-border-spinner {
+  animation: kk-border-spin 10s linear infinite;
+}
+
+@keyframes kk-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.4;
+  }
+  60% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.quote-shimmer-sweep {
+  animation: kk-shimmer-sweep 6.5s ease-in-out infinite;
+}
+
 /* Refined scrollbar */
 ::-webkit-scrollbar {
   width: 9px;

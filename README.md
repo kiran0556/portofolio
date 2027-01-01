@@ -74,22 +74,20 @@ d:\info\Portfolio\
 
 ## 🚀 How to Run & Preview
 
-### Option 1: Double-Click
-Simply double-click `index.html` in File Explorer. It opens instantly in your default browser (Chrome, Edge, Brave, Firefox) with zero build steps required.
-
-### Option 2: Local HTTP Server (Optional)
-If you prefer running via a local server:
+### Development Server
 ```bash
-# Using Node.js
-npx serve .
-
-# Or using Python
-python -m http.server 3000
+npm install
+npm run dev
 ```
-Then visit `http://localhost:3000`.
+Then open the local URL printed by Vite (default `http://localhost:5173`).
 
-### Option 3: Deploy to GitHub Pages / Netlify / Vercel
-Because this is built with pure client-side frontend frameworks and modern standards, it deploys directly with zero configuration:
-- **Netlify**: Drag and drop the `Portfolio` folder into [app.netlify.com/drop](https://app.netlify.com/drop).
-- **Vercel**: Run `vercel` or link your GitHub repository.
-- **GitHub Pages**: Push this repository to GitHub and enable GitHub Pages in repository settings under `Source: Deploy from a branch (main / root)`.
+### Production Build & Preview
+```bash
+npm run build
+npm run preview
+```
+The compiled static site is output to `dist/`. Do **not** open root `index.html` directly or serve the repo root with a static server, because it references the uncompiled `/src/main.jsx` module script.
+
+### Deploy to GitHub Pages / Netlify / Vercel
+- **GitHub Pages**: A workflow is included at `.github/workflows/deploy.yml`. In your GitHub repository go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. Every push to `main` will build `dist/` and deploy it automatically.
+- **Netlify / Vercel**: Connect the repository with build command `npm run build` and publish/output directory `dist`.

@@ -9,6 +9,8 @@ function CertRowCard({ cert, onOpen, index }) {
   const [hovered, setHovered] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const showLogo = Boolean(cert.logoUrl) && !logoFailed;
+  const isGitHubCard = cert.id === 'github-foundations';
+  const isDark = isGitHubCard && !hovered;
 
   return (
     <motion.button
@@ -24,16 +26,16 @@ function CertRowCard({ cert, onOpen, index }) {
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
       style={{
-        backgroundColor: cert.bgColor,
-        borderColor: hovered ? cert.brandColor : cert.borderColor,
+        backgroundColor: isDark ? '#181717' : cert.bgColor,
+        borderColor: isDark ? '#30363D' : hovered ? cert.brandColor : cert.borderColor,
       }}
-      className="group relative w-full px-4 py-3.5 rounded-xl border flex items-center justify-between gap-3.5 text-left overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,40,63,0.18)] hover:shadow-[0_14px_28px_-16px_rgba(23,40,63,0.28)] transition-[border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orangebrand"
+      className="group relative w-full px-4 py-3.5 rounded-xl border flex items-center justify-between gap-3.5 text-left overflow-hidden shadow-[0_6px_18px_-14px_rgba(23,40,63,0.18)] hover:shadow-[0_14px_28px_-16px_rgba(23,40,63,0.28)] transition-[background-color,border-color,box-shadow] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orangebrand"
     >
       {/* Left accent bar */}
       <span
         aria-hidden="true"
-        style={{ backgroundColor: cert.brandColor }}
-        className="absolute top-0 bottom-0 left-0 w-[4px]"
+        style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.28)' : cert.brandColor }}
+        className="absolute top-0 bottom-0 left-0 w-[4px] transition-colors duration-300"
       />
 
       {/* Subtle sheen sweep */}
@@ -46,8 +48,16 @@ function CertRowCard({ cert, onOpen, index }) {
       <div className="relative z-10 flex items-center gap-3.5 min-w-0 pl-1">
         <div
           style={{
-            borderColor: hovered ? cert.brandColor : cert.borderColor,
-            backgroundColor: hovered ? `${cert.brandColor}1F` : '#FFFFFF',
+            borderColor: isDark
+              ? 'rgba(255,255,255,0.2)'
+              : hovered
+              ? cert.brandColor
+              : cert.borderColor,
+            backgroundColor: isDark
+              ? '#FFFFFF'
+              : hovered
+              ? `${cert.brandColor}1F`
+              : '#FFFFFF',
           }}
           className="w-11 h-11 rounded-lg border p-2 flex items-center justify-center shrink-0 transition-all duration-200 group-hover:scale-105"
         >
@@ -69,16 +79,26 @@ function CertRowCard({ cert, onOpen, index }) {
         </div>
 
         <div className="min-w-0">
-          <div className="font-display text-[14.5px] sm:text-[15.5px] font-semibold text-navy leading-snug">
+          <div
+            className={`font-display text-[14.5px] sm:text-[15.5px] font-semibold leading-snug transition-colors duration-300 ${
+              isDark ? 'text-white' : 'text-navy'
+            }`}
+          >
             {cert.title}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-2">
-            <span className="text-[11.5px] text-slatebrand">{cert.issuer}</span>
+            <span
+              className={`text-[11.5px] transition-colors duration-300 ${
+                isDark ? 'text-white/70' : 'text-slatebrand'
+              }`}
+            >
+              {cert.issuer}
+            </span>
             <span
               style={{
                 backgroundColor: hovered ? `${cert.brandColor}1A` : 'transparent',
                 borderColor: hovered ? `${cert.brandColor}55` : 'transparent',
-                color: hovered ? cert.brandColor : '#687382',
+                color: isDark ? 'rgba(255,255,255,0.7)' : hovered ? cert.brandColor : '#687382',
               }}
               className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full border text-[10px] font-semibold transition-all duration-200 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
             >
@@ -92,10 +112,10 @@ function CertRowCard({ cert, onOpen, index }) {
       {/* Right arrow indicator */}
       <span
         style={{
-          color: hovered ? cert.brandColor : '#687382',
+          color: isDark ? 'rgba(255,255,255,0.8)' : hovered ? cert.brandColor : '#687382',
           backgroundColor: hovered ? `${cert.brandColor}15` : 'transparent',
         }}
-        className="relative z-10 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors"
+        className="relative z-10 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-300"
       >
         <ArrowUpRight className="w-4 h-4" />
       </span>
