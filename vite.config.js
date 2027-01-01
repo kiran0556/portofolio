@@ -5,7 +5,7 @@ export default defineConfig(({ command }) => ({
   base: command === 'build' ? './' : '/',
   plugins: [react()],
   server: {
-    port: 5173,
+    port: 5174,
     strictPort: false,
     open: false,
     headers: {

@@ -176,7 +176,7 @@ const HIGHLIGHTS = [
     border: 'rgba(13, 148, 136, 0.25)',
   },
   {
-    value: '4+',
+    value: '10+',
     label: 'Featured Projects',
     sublabel: 'Full-Stack & AI/ML',
     accent: '#6366F1',
@@ -874,9 +874,8 @@ export default function About({ onNavigate }) {
                           style={{
                             background: `linear-gradient(180deg, ${step.accent}, ${step.accentTo})`,
                           }}
-                          className={`absolute top-0 bottom-0 w-[4px] left-0 ${
-                            isLeft ? 'md:left-auto md:right-0' : ''
-                          }`}
+                          className={`absolute top-0 bottom-0 w-[4px] left-0 ${isLeft ? 'md:left-auto md:right-0' : ''
+                            }`}
                         />
 
                         {/* Soft decorative corner glow */}
@@ -885,15 +884,13 @@ export default function About({ onNavigate }) {
                           style={{
                             background: `radial-gradient(circle, ${step.accent}24 0%, transparent 72%)`,
                           }}
-                          className={`pointer-events-none absolute -top-10 w-32 h-32 rounded-full ${
-                            isLeft ? '-left-10 md:left-auto md:-right-10' : '-right-10'
-                          }`}
+                          className={`pointer-events-none absolute -top-10 w-32 h-32 rounded-full ${isLeft ? '-left-10 md:left-auto md:-right-10' : '-right-10'
+                            }`}
                         />
 
                         <div
-                          className={`relative z-10 flex items-center gap-2.5 mb-2.5 ${
-                            isLeft ? 'md:justify-end' : 'justify-start'
-                          }`}
+                          className={`relative z-10 flex items-center gap-2.5 mb-2.5 ${isLeft ? 'md:justify-end' : 'justify-start'
+                            }`}
                         >
                           <span
                             style={{
