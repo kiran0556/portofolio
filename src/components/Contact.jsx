@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AlertCircle,
   Check,
+  CheckCircle2,
   Copy,
   Loader2,
   Mail,
@@ -10,6 +12,8 @@ import {
 } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { EASE_EDITORIAL } from './MotionPrimitives';
+
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xljnvvbz';
 
 const FLOATING_DOTS = [
   { x: '8%', y: '18%', size: 6, duration: 9, delay: 0 },
@@ -21,10 +25,17 @@ const FLOATING_DOTS = [
 ];
 
 export default function Contact({ onToast }) {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+    _gotcha: '',
+  });
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [copiedKey, setCopiedKey] = useState('');
+  const submittingRef = useRef(false);
 
   const handleCopy = async (value, key, label) => {
     try {
@@ -52,29 +63,58 @@ export default function Contact({ onToast }) {
     return next;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || status === 'sending') return;
+
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
+    // Honeypot spam check: silently ignore automated bot submissions
+    if (form._gotcha.trim() !== '') {
+      setStatus('sent');
+      setForm({ name: '', email: '', subject: '', message: '', _gotcha: '' });
+      return;
+    }
+
+    submittingRef.current = true;
     setStatus('sending');
-    window.setTimeout(() => {
-      try {
-        const mailto = `mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(
-          `[Portfolio] ${form.subject.trim()}`
-        )}&body=${encodeURIComponent(
-          `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`
-        )}`;
-        window.location.href = mailto;
-        setStatus('sent');
-        onToast('Email draft ready in your mail client.');
-        setForm({ name: '', email: '', subject: '', message: '' });
-      } catch {
-        setStatus('error');
-        onToast('Could not open mail client. Please email directly.');
+
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          _replyto: form.email.trim(),
+          subject: form.subject.trim(),
+          message: form.message.trim(),
+          _gotcha: form._gotcha,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Submission failed with status ${response.status}`);
       }
-    }, 500);
+
+      setStatus('sent');
+      setForm({ name: '', email: '', subject: '', message: '', _gotcha: '' });
+      onToast?.(
+        "Thank you! Your message has been sent successfully. I'll get back to you soon."
+      );
+    } catch {
+      setStatus('error');
+      onToast?.(
+        'Something went wrong while sending your message. Please try again.'
+      );
+    } finally {
+      submittingRef.current = false;
+    }
   };
 
   const handleChange = (field) => (e) => {
@@ -289,13 +329,25 @@ export default function Contact({ onToast }) {
                     Send a Message
                   </h3>
                   <p className="text-xs text-slatebrand mt-0.5">
-                    Prepares a pre-addressed email draft — zero exposed API keys.
+                    Send a direct message — I&apos;ll reply to your email soon.
                   </p>
                 </div>
                 <span className="w-10 h-10 rounded-xl bg-orangebrand-tint text-orangebrand flex items-center justify-center shrink-0">
                   <Send className="w-4 h-4" />
                 </span>
               </div>
+
+              {/* Honeypot field for Formspree spam protection */}
+              <input
+                type="text"
+                name="_gotcha"
+                value={form._gotcha}
+                onChange={handleChange('_gotcha')}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -304,11 +356,14 @@ export default function Contact({ onToast }) {
                   </label>
                   <input
                     id="contact-name"
+                    name="name"
                     type="text"
+                    required
+                    disabled={status === 'sending'}
                     value={form.name}
                     onChange={handleChange('name')}
                     placeholder="Your full name"
-                    className={`w-full px-3.5 py-2.5 rounded-lg bg-cream border text-sm text-navy placeholder:text-slatebrand/60 focus:outline-none focus:border-orangebrand focus:ring-2 focus:ring-orangebrand/15 transition-all ${
+                    className={`w-full px-3.5 py-2.5 rounded-lg bg-cream border text-sm text-navy placeholder:text-slatebrand/60 focus:outline-none focus:border-orangebrand focus:ring-2 focus:ring-orangebrand/15 transition-all disabled:opacity-60 ${
                       errors.name ? 'border-orangebrand' : 'border-navy/15'
                     }`}
                   />
@@ -321,11 +376,14 @@ export default function Contact({ onToast }) {
                   </label>
                   <input
                     id="contact-email"
+                    name="email"
                     type="email"
+                    required
+                    disabled={status === 'sending'}
                     value={form.email}
                     onChange={handleChange('email')}
                     placeholder="you@company.com"
-                    className={`w-full px-3.5 py-2.5 rounded-lg bg-cream border text-sm text-navy placeholder:text-slatebrand/60 focus:outline-none focus:border-orangebrand focus:ring-2 focus:ring-orangebrand/15 transition-all ${
+                    className={`w-full px-3.5 py-2.5 rounded-lg bg-cream border text-sm text-navy placeholder:text-slatebrand/60 focus:outline-none focus:border-orangebrand focus:ring-2 focus:ring-orangebrand/15 transition-all disabled:opacity-60 ${
                       errors.email ? 'border-orangebrand' : 'border-navy/15'
                     }`}
                   />
@@ -339,11 +397,14 @@ export default function Contact({ onToast }) {
                 </label>
                 <input
                   id="contact-subject"
+                  name="subject"
                   type="text"
+                  required
+                  disabled={status === 'sending'}
                   value={form.subject}
                   onChange={handleChange('subject')}
                   placeholder="Opportunity / Project idea / Collaboration"
-                  className={`w-full px-3.5 py-2.5 rounded-lg bg-cream border text-sm text-navy placeholder:text-slatebrand/60 focus:outline-none focus:border-orangebrand focus:ring-2 focus:ring-orangebrand/15 transition-all ${
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-cream border text-sm text-navy placeholder:text-slatebrand/60 focus:outline-none focus:border-orangebrand focus:ring-2 focus:ring-orangebrand/15 transition-all disabled:opacity-60 ${
                     errors.subject ? 'border-orangebrand' : 'border-navy/15'
                   }`}
                 />
@@ -358,11 +419,14 @@ export default function Contact({ onToast }) {
                 </label>
                 <textarea
                   id="contact-message"
+                  name="message"
                   rows={3}
+                  required
+                  disabled={status === 'sending'}
                   value={form.message}
                   onChange={handleChange('message')}
                   placeholder="Share a quick note about your idea or role…"
-                  className={`w-full px-3.5 py-2.5 rounded-lg bg-cream border text-sm text-navy placeholder:text-slatebrand/60 focus:outline-none focus:border-orangebrand focus:ring-2 focus:ring-orangebrand/15 transition-all resize-y ${
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-cream border text-sm text-navy placeholder:text-slatebrand/60 focus:outline-none focus:border-orangebrand focus:ring-2 focus:ring-orangebrand/15 transition-all resize-y disabled:opacity-60 ${
                     errors.message ? 'border-orangebrand' : 'border-navy/15'
                   }`}
                 />
@@ -371,37 +435,67 @@ export default function Contact({ onToast }) {
                 )}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                <motion.button
-                  type="submit"
-                  disabled={status === 'sending'}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="group inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-orangebrand text-softwhite text-sm font-semibold hover:bg-navy transition-colors disabled:opacity-70 shadow-sm"
-                >
-                  {status === 'sending' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Preparing Draft…</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      <span>Send Message</span>
-                    </>
-                  )}
-                </motion.button>
+              <div className="mt-5 flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <motion.button
+                    type="submit"
+                    disabled={status === 'sending'}
+                    whileHover={status === 'sending' ? undefined : { scale: 1.02 }}
+                    whileTap={status === 'sending' ? undefined : { scale: 0.98 }}
+                    className="group inline-flex items-center gap-2 px-7 py-3 rounded-lg bg-orangebrand text-softwhite text-sm font-semibold hover:bg-navy transition-colors disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
+                  >
+                    {status === 'sending' ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Sending Message…</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <span>Send Message</span>
+                      </>
+                    )}
+                  </motion.button>
+                </div>
 
-                {status === 'sent' && (
-                  <span className="text-xs font-semibold text-navy">
-                    Email draft opened in your mail client.
-                  </span>
-                )}
-                {status === 'error' && (
-                  <span className="text-xs font-semibold text-orangebrand">
-                    Could not open mail client. Email {PERSONAL_INFO.email}.
-                  </span>
-                )}
+                <AnimatePresence mode="wait">
+                  {status === 'sent' && (
+                    <motion.div
+                      key="contact-sent"
+                      role="status"
+                      aria-live="polite"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
+                      className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-[13px] font-medium"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>
+                        Thank you! Your message has been sent successfully. I&apos;ll get back to
+                        you soon.
+                      </span>
+                    </motion.div>
+                  )}
+
+                  {status === 'error' && (
+                    <motion.div
+                      key="contact-error"
+                      role="alert"
+                      aria-live="assertive"
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
+                      className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-[13px] font-medium"
+                    >
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                      <span>
+                        Something went wrong while sending your message. Please try again.
+                      </span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </form>
           </motion.div>
